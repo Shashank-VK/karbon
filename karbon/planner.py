@@ -19,6 +19,9 @@ MAX_TEXT = 1000
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 _transport = None  # tests put an httpx.MockTransport here
 log = logging.getLogger("karbon")
+MODELS = ("muse-ember-1.1", "muse-ember-1.0", "muse-spark-1.2")  # tried in order; Meta does not offer every model everywhere
+missing: set[str] = set()  # models Meta said it cannot find, so they are not asked for again until a restart
+sees = None  # the models Meta lists for this key, looked up after the first "not found"; shown by /api/health
 last_problem = ""  # why the latest AI call failed, such as "http 403"; shown by /api/health
 
 
@@ -172,13 +175,31 @@ def plan_errors(plan: Plan) -> list[str]:
 
 # ---------- the call ----------
 
+def meta_models() -> list[str]:
+    """The models to try, without the ones Meta could not find. Never empty."""
+    models = [os.environ["KARBON_MODEL"]] if os.environ.get("KARBON_MODEL") else list(MODELS)
+    return [m for m in models if m not in missing] or models[:1]
+
+
 def _providers() -> list[tuple[str, str, str]]:
     """(base url, key, model) for the main AI and, if set, the fallback."""
-    out = [(os.environ.get("META_BASE_URL") or "https://api.meta.ai/v1", os.environ.get("META_API_KEY", ""),
-            os.environ.get("KARBON_MODEL") or "muse-ember-1.1")]
+    out = [(os.environ.get("META_BASE_URL") or "https://api.meta.ai/v1", os.environ.get("META_API_KEY", ""), meta_models()[0])]
     if os.environ.get("KARBON_FALLBACK_MODEL"):
         out.append((OPENROUTER_URL, os.environ.get("OPENROUTER_API_KEY", ""), os.environ["KARBON_FALLBACK_MODEL"]))
     return out
+
+
+def _not_found(base: str, key: str, model: str) -> None:
+    global sees
+    missing.add(model)
+    if sees is None:
+        try:
+            with httpx.Client(transport=_transport, timeout=5) as client:
+                r = client.get(f"{base.rstrip('/')}/models", headers={"Authorization": f"Bearer {key}"})
+            sees = sorted(x["id"] for x in r.json()["data"])
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            sees = []
+        log.error("Meta lists these models here: %s", sees)
 
 
 def _post(provider, messages: list[dict], deadline: float) -> str:
@@ -201,6 +222,10 @@ def _post(provider, messages: list[dict], deadline: float) -> str:
         last_problem = f"http {code}" if code else type(e).__name__
         # The body says what the service disliked. The key is only in our request, but is removed all the same.
         log.error("AI call failed: %s model=%s %s", last_problem, model, e.response.text[:300].replace(key, "***") if code else "")
+        if code == 404 and base != OPENROUTER_URL:
+            _not_found(base, key, model)
+            if meta_models()[0] not in missing:
+                return _post((base, key, meta_models()[0]), messages, deadline)
         raise _Failed from None
     last_problem = ""
     if msg.get("refusal") or choice.get("finish_reason") == "length" or not text.strip():

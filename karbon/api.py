@@ -196,7 +196,8 @@ def create_app(ask: Callable[[str, str], Answer], health: dict[str, Callable[[],
                 return bool(health[name]()) if name in health else False
             except Exception:
                 return False
-        return {**{name: await run_in_threadpool(ok, name) for name in ("database", "ai", "telegram")}, "ai_problem": planner.last_problem}
+        return {**{name: await run_in_threadpool(ok, name) for name in ("database", "ai", "telegram")}, "ai_problem": planner.last_problem,
+                **({"ai_missing": sorted(planner.missing), "ai_sees": planner.sees} if planner.missing else {})}
 
     if Path(static_dir).is_dir():
         app.mount("/", StaticFiles(directory=static_dir, html=True), name="web")

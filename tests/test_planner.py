@@ -219,3 +219,21 @@ def test_a_failed_call_says_why_without_the_key(monkeypatch, caplog):
         planner.make_plan("hello", [])
     assert planner.last_problem == "http 403" and "blocked" in caplog.text and "secret-meta-key" not in caplog.text
     monkeypatch.setattr(planner, "last_problem", "")
+
+
+def test_a_model_meta_does_not_offer_is_skipped_for_the_next_one(monkeypatch):
+    asked = []
+
+    def handler(request):
+        if request.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": [{"id": "muse-ember-1.0"}]})
+        asked.append(json.loads(request.content)["model"])
+        if asked[-1] == "muse-ember-1.1":
+            return httpx.Response(404, json={"error": {"code": "model_not_found"}})
+        return httpx.Response(200, json={"choices": [{"message": {"content": GOOD.model_dump_json()}}]})
+    monkeypatch.setattr(planner, "_transport", httpx.MockTransport(handler))
+    monkeypatch.setattr(planner, "missing", set())
+    monkeypatch.setattr(planner, "sees", None)
+    assert planner.make_plan("sales?", []).action == "answer" and planner.make_plan("again?", []).action == "answer"
+    assert asked == ["muse-ember-1.1", "muse-ember-1.0", "muse-ember-1.0"]
+    assert planner.missing == {"muse-ember-1.1"} and planner.sees == ["muse-ember-1.0"] and planner.last_problem == ""

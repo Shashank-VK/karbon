@@ -139,7 +139,8 @@ def _ask(lines: list[str], lang: str, deadline: float) -> dict[str, str]:
             "Keep every marker exactly once on its own line, and the [M] markers in the same order: [M1] is an amount of money, [N1] a count or percent, [D1] a date, [P1] the name of a company, outlet or bill. "
             f"{words}Never write a digit yourself except the line number. Reply only with the same numbered lines, each as: number| translation")
     body = "\n".join(f"{i}| {t}" for i, t in enumerate(lines, 1))
-    tries = [p for p in planner._providers()[:1]] + [(planner.OPENROUTER_URL, os.environ.get("OPENROUTER_API_KEY", ""), BACKUP_MODEL)]
+    base, key, _ = planner._providers()[0]
+    tries = [(base, key, m) for m in planner.meta_models()[:2]] + [(planner.OPENROUTER_URL, os.environ.get("OPENROUTER_API_KEY", ""), BACKUP_MODEL)]
     done: dict[str, str] = {}
     for base, key, model in tries:
         left = deadline - time.monotonic()
