@@ -251,4 +251,4 @@ def test_gemini_takes_over_when_meta_fails(monkeypatch):
     monkeypatch.setattr(planner, "missing", set())
     monkeypatch.setenv("GEMINI_API_KEY", "g")
     assert planner.make_plan("sales?", []).action == "answer"
-    assert asked == [("api.meta.ai", "muse-ember-1.1"), ("generativelanguage.googleapis.com", "gemini-flash-latest")]
+    assert asked == [("api.meta.ai", "muse-ember-1.1"), ("generativelanguage.googleapis.com", "gemini-3.8-flash")]

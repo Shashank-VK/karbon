@@ -147,7 +147,7 @@ def _ask(lines: list[str], lang: str, deadline: float) -> dict[str, str]:
         if not todo or left < 1 or not key:
             continue
         msg = {"model": model, "messages": [{"role": "system", "content": rule}, {"role": "user", "content": body}]}
-        if "meta" in base:
+        if model != BACKUP_MODEL:  # Gemma does not accept this setting; without it Gemini takes about 13 s instead of 3
             msg["reasoning_effort"] = "low"
         try:
             with httpx.Client(transport=_transport, timeout=min(left, 10)) as c:

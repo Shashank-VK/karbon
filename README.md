@@ -91,7 +91,7 @@ Run the tests with `pip install pytest pyyaml`, then `python -m pytest`.
 - **One agent was kept apart.** It worked out the answers from the raw Excel file without seeing the bot's code. When the two disagreed, the raw rows decided.
 - **Muse** built the React page. The code was read and tested before use.
 - **Fresh reviewing agents** then tried to find wrong numbers and break the safety rules.
-- **In the running bot**, a Meta model (or Gemini Flash, if Meta cannot be reached) turns the question into a plan, turns voice notes into text, and translates sentences whose numbers and names are hidden.
+- **In the running bot**, a Meta model (or Gemini 3.8 Flash, if Meta cannot be reached) turns the question into a plan, turns voice notes into text, and translates sentences whose numbers and names are hidden.
 
 ## Where things are
 
