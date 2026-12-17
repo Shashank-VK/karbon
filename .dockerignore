@@ -1,0 +1,8 @@
+.env
+.env.*
+.venv
+**/node_modules
+prototype
+.git
+web/dist
+*.sqlite*

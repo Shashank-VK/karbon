@@ -1,0 +1,428 @@
+{
+ "1": {
+  "q": "How much did Zomato pay us in October, and does it match our sales?",
+  "calls": [
+   {
+    "tool": "payouts",
+    "months": [
+     "2026-10"
+    ],
+    "channels": [
+     "Zomato"
+    ]
+   }
+  ]
+ },
+ "2": {
+  "q": "Which vendors haven't we paid, and how much?",
+  "calls": [
+   {
+    "tool": "payables",
+    "sort": "urgency"
+   }
+  ]
+ },
+ "3": {
+  "q": "Which outlet did best last month?",
+  "calls": [
+   {
+    "tool": "sales",
+    "months": [
+     "2026-11"
+    ],
+    "group_by": "outlet",
+    "measure": "total"
+   }
+  ]
+ },
+ "4": {
+  "q": "Compare Zomato payouts to sales per outlet in October. Where is the biggest gap?",
+  "calls": [
+   {
+    "tool": "payouts",
+    "months": [
+     "2026-10"
+    ],
+    "channels": [
+     "Zomato"
+    ],
+    "group_by": "outlet"
+   }
+  ]
+ },
+ "5": {
+  "q": "Which vendors are overdue, and what happens to our cash if we pay them all this week?",
+  "calls": [
+   {
+    "tool": "payables",
+    "due_group": "overdue",
+    "sort": "urgency"
+   },
+   {
+    "tool": "cash",
+    "pay": "overdue"
+   }
+  ]
+ },
+ "6": {
+  "q": "How much did Swiggy pay us in October, and does it match our sales?",
+  "calls": [
+   {
+    "tool": "payouts",
+    "months": [
+     "2026-10"
+    ],
+    "channels": [
+     "Swiggy"
+    ]
+   }
+  ]
+ },
+ "7": {
+  "q": "How did Koramangala do in October 2026?",
+  "calls": [
+   {
+    "tool": "sales",
+    "months": [
+     "2026-10"
+    ],
+    "outlets": [
+     "Koramangala"
+    ],
+    "measure": "total"
+   }
+  ]
+ },
+ "8": {
+  "q": "Compare Koramangala with Indiranagar in October 2026",
+  "calls": [
+   {
+    "tool": "sales",
+    "months": [
+     "2026-10"
+    ],
+    "outlets": [
+     "Koramangala",
+     "Indiranagar"
+    ],
+    "group_by": "outlet",
+    "measure": "total"
+   }
+  ]
+ },
+ "9": {
+  "q": "What are our average sales per day?",
+  "calls": [
+   {
+    "tool": "sales",
+    "measure": "daily_average"
+   }
+  ]
+ },
+ "10": {
+  "q": "Do we sell more on weekends or weekdays?",
+  "calls": [
+   {
+    "tool": "sales",
+    "group_by": "weekpart",
+    "measure": "daily_average"
+   }
+  ]
+ },
+ "11": {
+  "q": "Which cashier deposited the most cash in October?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select coalesce(cashier, 'Not named') as cashier, sum(money_in) as deposited, count(*) as deposits from bank where category = 'cash deposit' and month = '2026-10' group by 1 order by 2 desc",
+    "units": [
+     "text",
+     "money",
+     "count"
+    ]
+   }
+  ]
+ },
+ "12": {
+  "q": "What was our electricity cost in October?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select sum(money_out) as electricity from bank where category = 'electricity' and month = '2026-10'",
+    "units": [
+     "money"
+    ]
+   }
+  ]
+ },
+ "13": {
+  "q": "How much rent did we pay in November?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select sum(money_out) as rent from bank where category = 'rent' and month = '2026-11'",
+    "units": [
+     "money"
+    ]
+   }
+  ]
+ },
+ "14": {
+  "q": "How much petty cash did we spend, and what is the top item?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select sum(amount) as petty_cash from petty_cash",
+    "units": [
+     "money"
+    ]
+   },
+   {
+    "tool": "sql",
+    "sql": "select item, sum(amount) as spent from petty_cash group by 1 order by 2 desc",
+    "units": [
+     "text",
+     "money"
+    ]
+   }
+  ]
+ },
+ "15": {
+  "q": "What do catering clients owe us?",
+  "calls": [
+   {
+    "tool": "receivables",
+    "owed_by": "catering"
+   }
+  ]
+ },
+ "16": {
+  "q": "How much commission were we charged on November sales?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select channel, sum(commission) as commission from sales where month = '2026-11' and channel in ('Swiggy', 'Zomato') group by 1 order by 2 desc",
+    "units": [
+     "text",
+     "money"
+    ]
+   }
+  ]
+ },
+ "17": {
+  "q": "Are any payouts not received?",
+  "calls": [
+   {
+    "tool": "receivables",
+    "owed_by": "aggregator"
+   }
+  ]
+ },
+ "18": {
+  "q": "Did all our card sales reach the bank?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select sum(card) as card_sales from sales where date <= '2026-11-29'",
+    "units": [
+     "money"
+    ]
+   },
+   {
+    "tool": "sql",
+    "sql": "select sum(money_in) as card_received from bank where category = 'card settlement'",
+    "units": [
+     "money"
+    ]
+   }
+  ],
+  "combine": [
+   {
+    "op": "subtract",
+    "left_call": 1,
+    "left_value": "card_sales",
+    "right_call": 2,
+    "right_value": "card_received",
+    "label": "Card sales not received (the 1.8% card fee)"
+   }
+  ]
+ },
+ "19": {
+  "q": "Which outlet's tills are most short?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select outlet, sum(net_diff) as net_difference, sum(cash_diff) as cash_difference, sum(upi_diff) as upi_difference from till_variance group by 1 order by 2",
+    "units": [
+     "text",
+     "money",
+     "money",
+     "money"
+    ]
+   }
+  ]
+ },
+ "20": {
+  "q": "How much do we owe Green Valley?",
+  "calls": [
+   {
+    "tool": "payables",
+    "vendor_text": "Green Valley"
+   }
+  ]
+ },
+ "21": {
+  "q": "What is our biggest sales channel?",
+  "calls": [
+   {
+    "tool": "sales",
+    "group_by": "channel",
+    "measure": "total"
+   }
+  ]
+ },
+ "22": {
+  "q": "How much did sales grow from September to October?",
+  "calls": [
+   {
+    "tool": "sales",
+    "months": [
+     "2026-09",
+     "2026-10"
+    ],
+    "group_by": "month",
+    "measure": "growth"
+   }
+  ]
+ },
+ "23": {
+  "q": "What is wrong with the data?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select issue, sheet, count(*) as found from data_issues group by 1, 2 order by 3 desc",
+    "units": [
+     "text",
+     "text",
+     "count"
+    ]
+   }
+  ]
+ },
+ "24": {
+  "q": "How much do we owe our vegetable suppliers?",
+  "calls": [
+   {
+    "tool": "payables",
+    "category": "Vegetables & Fruits"
+   }
+  ]
+ },
+ "25": {
+  "q": "Has Swiggy paid us everything?",
+  "calls": [
+   {
+    "tool": "payouts",
+    "channels": [
+     "Swiggy"
+    ]
+   }
+  ]
+ },
+ "26": {
+  "q": "How much did Swiggy pay us in September?",
+  "calls": [
+   {
+    "tool": "payouts",
+    "months": [
+     "2026-09"
+    ],
+    "channels": [
+     "Swiggy"
+    ]
+   }
+  ]
+ },
+ "27": {
+  "q": "What should I pay first?",
+  "calls": [
+   {
+    "tool": "payables",
+    "sort": "urgency"
+   }
+  ]
+ },
+ "28": {
+  "q": "Why doesn't my bank match yesterday's sales?",
+  "calls": [
+   {
+    "tool": "sales_to_bank",
+    "date_from": "2026-11-29",
+    "date_to": "2026-11-29"
+   }
+  ]
+ },
+ "29": {
+  "q": "Has all our cash been deposited?",
+  "calls": [
+   {
+    "tool": "cash_trail"
+   }
+  ]
+ },
+ "30": {
+  "q": "Were payments recorded under the wrong payment method?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select count(*) as days_with_wrong_method, sum(abs(cash_diff)) as amount_moved from till_variance where net_diff = 0 and cash_diff <> 0",
+    "units": [
+     "count",
+     "money"
+    ]
+   }
+  ]
+ },
+ "31": {
+  "q": "How much did we lose to penalties?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select channel, sum(penalties) as penalties from sales where penalties > 0 group by 1 order by 2 desc",
+    "units": [
+     "text",
+     "money"
+    ]
+   }
+  ]
+ },
+ "32": {
+  "q": "What are our total purchases by location?",
+  "calls": [
+   {
+    "tool": "sql",
+    "sql": "select bill_to, sum(total) as purchases, count(*) as bills from bills group by 1 order by 2 desc",
+    "units": [
+     "text",
+     "money",
+     "count"
+    ]
+   }
+  ]
+ },
+ "33": {
+  "q": "What were December sales?",
+  "action": "refuse",
+  "message": "The data covers 1 Sep to 30 Nov 2026, so I can't answer about December."
+ },
+ "34": {
+  "q": "Which dish sold best?",
+  "action": "refuse",
+  "message": "The workbook has no dish-level sales."
+ },
+ "35": {
+  "q": "Add a new purchase from this vendor",
+  "action": "refuse",
+  "message": "I can only answer questions. I can't add or change records."
+ }
+}

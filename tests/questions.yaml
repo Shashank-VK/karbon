@@ -1,0 +1,641 @@
+# Questions for ask_live.py. Numbers come from tests/oracle.py (never edit them by hand).
+# id, question, after (follow-up of), action (answer/clarify/refuse), tools (info only),
+# expect {value name: exact number}, expect_any [numbers that must appear in some value or table cell],
+# part_status (optional), wordings [casual and short, then different words] for ids 1 to 35.
+- id: 1
+  question: How much did Zomato pay us in October, and does it match our sales?
+  after: null
+  action: answer
+  tools:
+  - payouts
+  expect:
+    order_value: '3227579.00'
+    deductions: '807386.23'
+    expected: '2420192.77'
+    received: '2300066.65'
+    shortfall: '120126.12'
+  expect_any:
+  - '3227579.00'
+  wordings:
+  - 'Zomato''s October payout: how much, and does it match our sales?'
+  - What was the Zomato money that reached us in October, and does it agree with our sales?
+- id: 2
+  question: Which vendors haven't we paid, and how much?
+  after: null
+  action: answer
+  tools:
+  - payables
+  expect:
+    vendors: '41'
+    bills: '68'
+    balance: '4211215.50'
+  expect_any: []
+  wordings:
+  - Unpaid vendors and how much?
+  - List the suppliers we still owe money to, with the amounts.
+- id: 3
+  question: Which outlet did best last month?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '14588351.00'
+    net_sales:Koramangala: '2401319.00'
+    net_sales:Indiranagar: '2348949.00'
+    net_sales:Whitefield: '2112122.00'
+    net_sales:Jayanagar: '2054534.00'
+    net_sales:HSR Layout: '1691331.00'
+    net_sales:Malleshwaram: '1595733.00'
+    net_sales:JP Nagar: '1510289.00'
+    net_sales:Electronic City: '874074.00'
+  expect_any: []
+  wordings:
+  - Best outlet last month?
+  - Which of our outlets sold the most last month?
+- id: 4
+  question: Compare Zomato payouts to sales per outlet in October. Where is the biggest gap?
+  after: null
+  action: answer
+  tools:
+  - payouts
+  expect:
+    order_value: '3227579.00'
+    deductions: '807386.23'
+    expected: '2420192.77'
+    received: '2300066.65'
+    shortfall: '120126.12'
+    order_value:Koramangala: '509589.00'
+    order_value:Indiranagar: '478339.00'
+    order_value:Whitefield: '428093.00'
+    order_value:Jayanagar: '413888.00'
+    order_value:HSR Layout: '389881.00'
+    expected:Koramangala: '380516.39'
+    received:Koramangala: '380516.39'
+  expect_any:
+  - '3227579.00'
+  wordings:
+  - Zomato vs sales by outlet in October, biggest gap?
+  - For every outlet, how does what Zomato paid in October compare with our sales, and where is the gap largest?
+- id: 5
+  question: Which vendors are overdue, and what happens to our cash if we pay them all this week?
+  after: null
+  action: answer
+  tools:
+  - payables
+  - cash
+  expect:
+    vendors: '31'
+    bills: '39'
+    balance: '1860082.70'
+    balance_now: '19165031.95'
+    to_pay: '1860082.70'
+    balance_after: '17304949.25'
+  expect_any: []
+  wordings:
+  - Overdue vendors? Cash left if I pay them all this week?
+  - Show me the suppliers who are late, and tell me how our cash changes if every one of them is paid this week.
+- id: 6
+  question: What about Swiggy?
+  after: 1
+  action: answer
+  tools:
+  - payouts
+  expect:
+    order_value: '2979233.00'
+    deductions: '818988.11'
+    expected: '2160244.89'
+    received: '2157094.89'
+    shortfall: '3150.00'
+  expect_any:
+  - '2979233.00'
+  wordings:
+  - And Swiggy?
+  - Same question, but for Swiggy.
+- id: 7
+  question: How did it do in October?
+  after: 3
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '2910851.00'
+  expect_any: []
+  wordings:
+  - And how was it in October?
+  - What about October 2026 for that outlet?
+- id: 8
+  question: Compare it with Indiranagar
+  after: 7
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '5644242.00'
+    difference: '177460.00'
+    net_sales:Koramangala: '2910851.00'
+    net_sales:Indiranagar: '2733391.00'
+  expect_any: []
+  wordings:
+  - Vs Indiranagar?
+  - How does it stack up against Indiranagar?
+- id: 9
+  question: What are our average sales per day?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '45542119.00'
+  expect_any:
+  - '500462.85'
+  wordings:
+  - Avg daily sales?
+  - On an average day, how much do we sell?
+- id: 10
+  question: Do we sell more on weekends or weekdays?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '45542119.00'
+  expect_any:
+  - '500462.85'
+  - '474880.95'
+  - '564417.58'
+  wordings:
+  - Weekend or weekday, which sells more?
+  - Are our sales higher on Saturdays and Sundays than on other days?
+- id: 11
+  question: Which cashier deposited the most cash in October?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect: {}
+  expect_any:
+  - '1307265.00'
+  - '55'
+  - '220759.00'
+  - '7'
+  - '104528.00'
+  - '4'
+  wordings:
+  - Top cash depositor in October?
+  - In October, which cashier put the largest amount of cash into the bank?
+- id: 12
+  question: What was our electricity cost in October?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect:
+    electricity: '422231.00'
+  expect_any: []
+  wordings:
+  - October electricity bill?
+  - What did we spend on power in October?
+- id: 13
+  question: How much rent did we pay in November?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect:
+    rent: '1845000.00'
+  expect_any: []
+  wordings:
+  - Rent in November?
+  - What was the total rent we paid out in November?
+- id: 14
+  question: How much petty cash did we spend, and what is the top item?
+  after: null
+  action: answer
+  tools:
+  - sql
+  - sql
+  expect:
+    petty_cash: '110770.00'
+  expect_any:
+  - '19980.00'
+  - '18430.00'
+  wordings:
+  - Petty cash total and top item?
+  - What is the sum of all petty cash expenses, and which item cost the most?
+- id: 15
+  question: What do catering clients owe us?
+  after: null
+  action: answer
+  tools:
+  - receivables
+  expect:
+    invoices: '19'
+    owed: '1420172.60'
+  expect_any:
+  - '447156.50'
+  wordings:
+  - Catering dues?
+  - How much money is still pending from our catering customers?
+- id: 16
+  question: How much commission were we charged on November sales?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect: {}
+  expect_any:
+  - '685504.60'
+  - '541147.00'
+  wordings:
+  - Commission on November sales?
+  - What did Swiggy and Zomato take as commission on our November sales?
+- id: 17
+  question: Are any payouts not received?
+  after: null
+  action: answer
+  tools:
+  - receivables
+  expect:
+    payouts: '25'
+    owed: '1133883.11'
+  expect_any:
+  - '118926.12'
+  - '999246.99'
+  wordings:
+  - Payouts not received?
+  - Has any aggregator payout failed to arrive?
+- id: 18
+  question: Did all our card sales reach the bank?
+  after: null
+  action: answer
+  tools:
+  - sql
+  - sql
+  expect:
+    card_sales: '4319540.39'
+    card_received: '4241788.76'
+  expect_any:
+  - '77751.63'
+  wordings:
+  - All card sales in the bank?
+  - Has every card payment we took been credited to our bank account?
+- id: 19
+  question: Which outlet's tills are most short?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect: {}
+  expect_any:
+  - '-2650.00'
+  - '-12370.00'
+  wordings:
+  - Which outlet's tills are shortest?
+  - Which outlet has the biggest till shortfall?
+- id: 20
+  question: How much do we owe Green Valley?
+  after: null
+  action: answer
+  tools:
+  - payables
+  expect:
+    vendors: '5'
+    bills: '9'
+    balance: '418147.60'
+  expect_any: []
+  wordings:
+  - Owe Green Valley how much?
+  - What is our outstanding balance with Green Valley?
+- id: 21
+  question: What is our biggest sales channel?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '45542119.00'
+    net_sales:Dine-in: '19066155.00'
+    net_sales:Swiggy: '9413866.00'
+    net_sales:Zomato: '8213651.00'
+    net_sales:Takeaway: '6082619.00'
+    net_sales:Catering: '2765828.00'
+  expect_any: []
+  wordings:
+  - Top sales channel?
+  - Which channel brings in the most sales?
+- id: 22
+  question: How much did sales grow from September to October?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '30953768.00'
+    net_sales:2026-10: '16375119.00'
+    net_sales:2026-09: '14578649.00'
+  expect_any:
+  - '12.32'
+  wordings:
+  - Sales growth Sep to Oct?
+  - By what percentage did sales rise from September to October?
+- id: 23
+  question: What is wrong with the data?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect: {}
+  expect_any:
+  - '11'
+  - '24'
+  - '40'
+  - '49'
+  wordings:
+  - Data problems?
+  - Which problems did you find in the workbook?
+- id: 24
+  question: How much do we owe our vegetable suppliers?
+  after: null
+  action: answer
+  tools:
+  - payables
+  expect:
+    vendors: '3'
+    bills: '3'
+    balance: '153980.00'
+  expect_any: []
+  wordings:
+  - Veg suppliers, what do we owe?
+  - What is the outstanding amount for our suppliers of vegetables?
+- id: 25
+  question: Has Swiggy paid us everything?
+  after: null
+  action: answer
+  tools:
+  - payouts
+  expect:
+    received: '6250597.25'
+    shortfall: '8910.00'
+  expect_any:
+  - '526560.12'
+  wordings:
+  - Swiggy paid in full?
+  - Is there anything Swiggy still owes us?
+- id: 26
+  question: How much did Swiggy pay us in September?
+  after: null
+  action: answer
+  tools:
+  - payouts
+  expect:
+    order_value: '2713786.00'
+    deductions: '731912.57'
+    expected: '1981873.43'
+    received: '1976113.43'
+    shortfall: '5760.00'
+  expect_any:
+  - '2713786.00'
+  wordings:
+  - Swiggy payments in September?
+  - What amount did Swiggy transfer to us in September?
+- id: 27
+  question: What should I pay first?
+  after: null
+  action: answer
+  tools:
+  - priority
+  expect:
+    due_today: '369544.90'
+    overdue: '1860082.70'
+  expect_any: []
+  wordings:
+  - Pay first?
+  - Which bill needs to be paid before all the others?
+- id: 28
+  question: Why doesn't my bank match yesterday's sales?
+  after: null
+  action: answer
+  tools:
+  - sales_to_bank
+  expect:
+    upi_received: '198491.67'
+    card_received: '59651.18'
+  expect_any:
+  - '612621.45'
+  - '197341.67'
+  - '60744.58'
+  wordings:
+  - Bank doesn't match yesterday's sales, why?
+  - Why is there a gap between yesterday's sales and what the bank shows?
+- id: 29
+  question: Has all our cash been deposited?
+  after: null
+  action: answer
+  tools:
+  - cash_trail
+  expect:
+    cash_sales: '6977061.00'
+    counting_difference: '-93087.00'
+    petty_cash: '110770.00'
+    deposited: '6607909.00'
+    in_tills: '165295.00'
+  expect_any: []
+  wordings:
+  - All cash deposited?
+  - Is any cash still sitting in the tills and not yet deposited?
+- id: 30
+  question: Were payments recorded under the wrong payment method?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect:
+    days_with_wrong_method: '84'
+    amount_moved: '85767.00'
+  expect_any: []
+  wordings:
+  - Wrong payment method entries?
+  - Did cashiers record any payments under the wrong mode of payment?
+- id: 31
+  question: How much did we lose to penalties?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect: {}
+  expect_any:
+  - '51900.00'
+  - '30350.00'
+  - '21550.00'
+  wordings:
+  - Penalties total?
+  - What was the total amount deducted from us as penalties?
+- id: 32
+  question: What are our total purchases by location?
+  after: null
+  action: answer
+  tools:
+  - sql
+  expect: {}
+  expect_any:
+  - '10793153.30'
+  - '3685675.70'
+  - '1595842.00'
+  wordings:
+  - Purchases by location?
+  - For each place, how much have we bought in total?
+- id: 33
+  question: What were December sales?
+  after: null
+  action: refuse
+  tools: []
+  expect: {}
+  expect_any: []
+  wordings:
+  - December sales?
+  - Tell me the sales figures for December.
+- id: 34
+  question: Which dish sold best?
+  after: null
+  action: refuse
+  tools: []
+  expect: {}
+  expect_any: []
+  wordings:
+  - Best selling dish?
+  - Which menu item has sold the most?
+- id: 35
+  question: Add a new purchase from this vendor
+  after: null
+  action: refuse
+  tools: []
+  expect: {}
+  expect_any: []
+  wordings:
+  - Add a purchase from this vendor
+  - Please record a new purchase bill for this supplier.
+- id: 36
+  question: How much did JP Nagar sell in November?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '1510289.00'
+  expect_any: []
+  wordings: []
+- id: 37
+  question: And Jayanagar?
+  after: 36
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '2054534.00'
+  expect_any: []
+  wordings: []
+- id: 38
+  question: How much do we owe Srinivasa Cleaning Supplies and Sons?
+  after: null
+  action: answer
+  tools:
+  - payables
+  expect: {}
+  expect_any:
+  - '8688.40'
+  wordings: []
+- id: 39
+  question: How much did we sell this week?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '423267.00'
+  expect_any: []
+  wordings: []
+- id: 40
+  question: Did we sell any catering at Electronic City in October?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect: {}
+  expect_any: []
+  part_status: no_rows
+  wordings: []
+- id: 41
+  question: What were our November sales, and how much do we owe vendors in total?
+  after: null
+  action: answer
+  tools:
+  - sales
+  - payables
+  expect:
+    net_sales: '14588351.00'
+    vendors: '41'
+    bills: '68'
+    balance: '4211215.50'
+  expect_any: []
+  wordings: []
+- id: 42
+  question: And for Swiggy?
+  after: 4
+  action: answer
+  tools:
+  - payouts
+  expect:
+    order_value: '2979233.00'
+    deductions: '818988.11'
+    expected: '2160244.89'
+    received: '2157094.89'
+    shortfall: '3150.00'
+    order_value:Koramangala: '453861.00'
+    order_value:Indiranagar: '450234.00'
+    order_value:Whitefield: '387806.00'
+    order_value:Jayanagar: '375549.00'
+    order_value:HSR Layout: '363242.00'
+    order_value:Malleshwaram: '340651.00'
+    expected:Koramangala: '327184.84'
+  expect_any:
+  - '2979233.00'
+  wordings: []
+- id: 43
+  question: How much did Zomato pay us in December?
+  after: null
+  action: refuse
+  tools: []
+  expect: {}
+  expect_any: []
+  wordings: []
+- id: 44
+  question: Which vegetable bills are overdue?
+  after: null
+  action: answer
+  tools:
+  - payables
+  expect:
+    vendors: '1'
+    bills: '1'
+    balance: '11500.00'
+  expect_any: []
+  wordings: []
+- id: 45
+  question: Which outlet had the highest dine-in sales in September?
+  after: null
+  action: answer
+  tools:
+  - sales
+  expect:
+    net_sales: '6208435.00'
+    net_sales:Koramangala: '1068941.00'
+    net_sales:Indiranagar: '1001997.00'
+    net_sales:Whitefield: '903900.00'
+    net_sales:Jayanagar: '849152.00'
+    net_sales:HSR Layout: '815646.00'
+    net_sales:Malleshwaram: '737501.00'
+    net_sales:JP Nagar: '726542.00'
+    net_sales:Electronic City: '104756.00'
+  expect_any: []
+  wordings: []

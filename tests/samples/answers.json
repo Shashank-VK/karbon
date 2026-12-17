@@ -1,0 +1,221 @@
+[
+ {
+  "id": "a1b2c3d4",
+  "status": "answer",
+  "question": "How much did Zomato pay us in October 2026, and does it match our sales?",
+  "title": "Zomato payouts",
+  "assumptions": [
+   "\"In October\" means money received in October, by payout date."
+  ],
+  "parts": [
+   {
+    "status": "ok",
+    "tool": "payouts",
+    "headline": "Zomato paid ₹23,00,066.65 (₹23.00 lakh) in October 2026. That is ₹1,20,126.12 less than it should have.",
+    "columns": [
+     "Step",
+     "Amount"
+    ],
+    "units": [
+     "text",
+     "money"
+    ],
+    "rows": [
+     [
+      "Sales covered, 21 Sep 2026 to 25 Oct 2026",
+      "₹32,27,579.00"
+     ],
+     [
+      "Commission, GST, penalties, ads and TDS",
+      "-₹8,07,386.23"
+     ],
+     [
+      "Expected",
+      "₹24,20,192.77"
+     ],
+     [
+      "Received",
+      "₹23,00,066.65"
+     ]
+    ],
+    "total": [
+     "Short by",
+     "₹1,20,126.12"
+    ],
+    "total_rows": 4,
+    "actions": [
+     "Ask Zomato for Whitefield ₹63,764.27 and Malleshwaram ₹55,161.85, which were not received.",
+     "Raise the ₹1,200.00 short payment for Whitefield."
+    ],
+    "notes": [
+     "October's own Zomato sales were ₹28,83,611.00. Payouts run weekly, so the dates differ."
+    ],
+    "check": {
+     "status": "passed",
+     "text": "Equals 38 Zomato credits in the bank statement."
+    },
+    "source": "Aggregator payouts, Amount received, payout date in October 2026, 40 rows"
+   }
+  ]
+ },
+ {
+  "id": "b2c3d4e5",
+  "status": "answer",
+  "question": "Which vendors are overdue, and what happens to our cash if we pay them all this week?",
+  "title": "Overdue vendors",
+  "assumptions": [
+   "Today is 30 Nov 2026, the last day in the data."
+  ],
+  "parts": [
+   {
+    "status": "ok",
+    "tool": "payables",
+    "headline": "31 vendors are overdue: 39 bills, ₹18,60,082.70 (₹18.60 lakh).",
+    "columns": [
+     "Vendor",
+     "Bill",
+     "Due date",
+     "Days late",
+     "Balance"
+    ],
+    "units": [
+     "text",
+     "text",
+     "date",
+     "count",
+     "money"
+    ],
+    "rows": [
+     [
+      "Srinivasa Beverages Co.",
+      "SAMPLE-1",
+      "2 Sep 2026",
+      "89",
+      "₹31,051.80"
+     ]
+    ],
+    "total": [
+     "Total",
+     "39 bills",
+     "",
+     "",
+     "₹18,60,082.70"
+    ],
+    "total_rows": 39,
+    "actions": [
+     "Pay the oldest first: Srinivasa Beverages Co., ₹31,051.80, 89 days late."
+    ],
+    "notes": [],
+    "check": {
+     "status": "passed",
+     "text": "Total minus paid equals the balance on all 39 bills."
+    },
+    "source": "Purchase invoices, Balance due, due before 30 Nov 2026, 39 rows"
+   },
+   {
+    "status": "ok",
+    "tool": "cash",
+    "headline": "Cash goes from ₹1,91,65,031.95 (₹1.92 crore) to ₹1,73,04,949.25 (₹1.73 crore).",
+    "columns": [
+     "Step",
+     "Amount"
+    ],
+    "units": [
+     "text",
+     "money"
+    ],
+    "rows": [
+     [
+      "Bank balance on 30 Nov 2026",
+      "₹1,91,65,031.95"
+     ],
+     [
+      "Overdue bills",
+      "-₹18,60,082.70"
+     ]
+    ],
+    "total": [
+     "Left after paying",
+     "₹1,73,04,949.25"
+    ],
+    "total_rows": 2,
+    "actions": [],
+    "notes": [
+     "Another ₹9,50,575.20 falls due this week. Paying that too leaves ₹1,63,54,374.05.",
+     "Expected, not confirmed: salaries ₹32,40,000.00 and rent ₹18,45,000.00."
+    ],
+    "check": {
+     "status": "passed",
+     "text": "Opening balance plus money in minus money out equals the closing balance."
+    },
+    "source": "Bank statement, Balance, last row; Purchase invoices, Balance due, 39 rows"
+   }
+  ]
+ },
+ {
+  "id": "c3d4e5f6",
+  "status": "answer",
+  "question": "What was our electricity cost in October 2026?",
+  "title": "Electricity cost",
+  "parts": [
+   {
+    "status": "ok",
+    "tool": "sql",
+    "headline": "Electricity cost: ₹4,22,231.00 (₹4.22 lakh)",
+    "columns": [
+     "Electricity"
+    ],
+    "units": [
+     "money"
+    ],
+    "rows": [
+     [
+      "₹4,22,231.00"
+     ]
+    ],
+    "total_rows": 1,
+    "check": {
+     "status": "none",
+     "text": "Custom calculation, not double-checked."
+    },
+    "source": "Bank statement, category is electricity, month is October 2026, 8 rows",
+    "sql": "select sum(money_out) as electricity from bank where category = 'electricity' and month = '2026-10'"
+   }
+  ]
+ },
+ {
+  "id": "d4e5f6a7",
+  "status": "clarify",
+  "question": "How is it doing?",
+  "message": "Do you mean sales, vendor payments or your bank balance?"
+ },
+ {
+  "id": "e5f6a7b8",
+  "status": "refuse",
+  "question": "What were December sales?",
+  "message": "The data covers 1 Sep to 30 Nov 2026, so I can't answer about December."
+ },
+ {
+  "id": "f6a7b8c9",
+  "status": "error",
+  "question": "How much did Zomato pay us in October?",
+  "message": "I couldn't process that. Please try again."
+ },
+ {
+  "id": "a7b8c9d0",
+  "status": "error",
+  "question": "How much did Zomato pay us in October?",
+  "parts": [
+   {
+    "tool": "payouts",
+    "status": "check_failed",
+    "headline": "I can't give this number: the payout sheet and the bank statement disagree.",
+    "check": {
+     "status": "failed",
+     "text": "Payouts and bank credits do not match."
+    },
+    "source": "Aggregator payouts; Bank statement"
+   }
+  ]
+ }
+]

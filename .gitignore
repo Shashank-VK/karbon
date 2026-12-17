@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+prototype/
+data/new.duckdb
+data/*.wal
+*.sqlite*
+web/dist/
+.claude/
+*key*.txt
+logs/
