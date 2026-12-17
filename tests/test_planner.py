@@ -211,3 +211,11 @@ def test_fallback_also_fails(monkeypatch):
 def test_client_names_match_the_data(q):
     from karbon.prompt import CLIENTS
     assert {r["client"] for r in q("select distinct client from catering")} == set(CLIENTS)
+
+
+def test_a_failed_call_says_why_without_the_key(monkeypatch, caplog):
+    monkeypatch.setattr(planner, "_transport", httpx.MockTransport(lambda r: httpx.Response(403, text="blocked secret-meta-key")))
+    with pytest.raises(planner.PlanError):
+        planner.make_plan("hello", [])
+    assert planner.last_problem == "http 403" and "blocked" in caplog.text and "secret-meta-key" not in caplog.text
+    monkeypatch.setattr(planner, "last_problem", "")

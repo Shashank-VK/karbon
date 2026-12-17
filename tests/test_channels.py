@@ -223,7 +223,7 @@ def test_new_health_headers(client):
     assert memory.recent("web:" + CHAT_A) == []
     assert client.get(f"/api/answers/{aid}/proof", headers=h(CHAT_A)).status_code == 200
     r = client.get("/api/health")
-    assert r.json() == {"database": True, "ai": False, "telegram": False}
+    assert r.json() == {"database": True, "ai": False, "telegram": False, "ai_problem": ""}
     assert r.headers["cache-control"] == "no-store" and r.headers["x-content-type-options"] == "nosniff"
     assert "frame-ancestors 'none'" in r.headers["content-security-policy"] and "access-control-allow-origin" not in r.headers
     assert client.get("/nothing").status_code == 404

@@ -1,5 +1,6 @@
 """The one AI call: question in, Plan out. The AI never sees query results."""
 import json
+import logging
 import os
 import re
 import time
@@ -17,6 +18,8 @@ TOTAL_TIMEOUT = 30.0
 MAX_TEXT = 1000
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 _transport = None  # tests put an httpx.MockTransport here
+log = logging.getLogger("karbon")
+last_problem = ""  # why the latest AI call failed, such as "http 403"; shown by /api/health
 
 
 class PlanError(Exception):
@@ -179,6 +182,7 @@ def _providers() -> list[tuple[str, str, str]]:
 
 
 def _post(provider, messages: list[dict], deadline: float) -> str:
+    global last_problem
     base, key, model = provider
     left = deadline - time.monotonic()
     if left <= 0 or not key:
@@ -192,8 +196,13 @@ def _post(provider, messages: list[dict], deadline: float) -> str:
         choice = r.json()["choices"][0]
         msg = choice["message"]
         text = msg.get("content") or ""
-    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as e:
+        code = e.response.status_code if isinstance(e, httpx.HTTPStatusError) else ""
+        last_problem = f"http {code}" if code else type(e).__name__
+        # The body says what the service disliked. The key is only in our request, but is removed all the same.
+        log.error("AI call failed: %s model=%s %s", last_problem, model, e.response.text[:300].replace(key, "***") if code else "")
         raise _Failed from None
+    last_problem = ""
     if msg.get("refusal") or choice.get("finish_reason") == "length" or not text.strip():
         raise _Failed
     return text

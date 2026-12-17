@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
-from karbon import fmt, language, memory, voice
+from karbon import fmt, language, memory, planner, voice
 from karbon.contracts import Answer, ProofTable
 
 log = logging.getLogger("karbon.api")
@@ -196,7 +196,7 @@ def create_app(ask: Callable[[str, str], Answer], health: dict[str, Callable[[],
                 return bool(health[name]()) if name in health else False
             except Exception:
                 return False
-        return {name: await run_in_threadpool(ok, name) for name in ("database", "ai", "telegram")}
+        return {**{name: await run_in_threadpool(ok, name) for name in ("database", "ai", "telegram")}, "ai_problem": planner.last_problem}
 
     if Path(static_dir).is_dir():
         app.mount("/", StaticFiles(directory=static_dir, html=True), name="web")
