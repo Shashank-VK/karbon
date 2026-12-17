@@ -264,7 +264,9 @@ def run(q, call: Call) -> Result:
         line = (f"Highest {group}: {_label(top, group)}, {fmt.big(groups[top]['val'])}{per}. Lowest: {_label(low, group)}, "
                 f"{fmt.big(groups[low]['val'])}{per}. Total net sales {scope}: {fmt.big(net)}.")
     elif group in ("outlet", "channel") and len(order) > 2:
-        line = f"{top} {'did best' if group == 'outlet' else 'was the biggest channel'} {scope}: {fmt.big(groups[top]['val'])}{per} in net sales."
+        low = order[-1]  # the question may be about the lowest, so the sentence always names both ends
+        line = (f"{top} {'did best' if group == 'outlet' else 'was the biggest channel'} {scope}: {fmt.big(groups[top]['val'])}{per} in net sales. "
+                f"Lowest: {low}, {fmt.big(groups[low]['val'])}{per}.")
     elif avg_mode:
         line = f"Net sales averaged {fmt.big(avg)} a day over {fmt.plural(days, 'day')} {scope}."
     else:

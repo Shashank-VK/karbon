@@ -5,6 +5,7 @@ from decimal import Decimal as D
 
 import pytest
 
+from karbon import fmt
 from karbon.contracts import Call
 from karbon.tools import cash, sales, sales_to_bank
 
@@ -25,8 +26,18 @@ def no_numbers(res):
 def test_q3_best_outlet_last_month(q):
     r = sales.run(q, Call(tool="sales", months=["2026-11"], group_by="outlet", measure="total"))
     assert r.status == "ok" and r.check.status == "passed"
-    assert r.headline == "Koramangala did best in November 2026: ₹24,01,319.00 (₹24.01 lakh) in net sales."
+    assert r.headline == ("Koramangala did best in November 2026: ₹24,01,319.00 (₹24.01 lakh) in net sales. "
+                          "Lowest: Electronic City, ₹8,74,074.00 (₹8.74 lakh).")
     assert v(r, "net_sales:Koramangala") == D("2401319.00") and r.entities[0] == "Koramangala"
+
+
+def test_lowest_outlet_is_named_and_matches_the_workbook(q):
+    import oracle
+    for month in ("2026-09", "2026-10", "2026-11"):
+        want = oracle.sales_tool(months=[month], group_by="outlet")["values"]
+        amount, name = min((x, k.split(":")[1]) for k, x in want.items() if ":" in k)
+        r = sales.run(q, Call(tool="sales", months=[month], group_by="outlet", measure="total"))
+        assert f"Lowest: {name}, {fmt.big(amount)}." in r.headline
     assert r.total_rows == 8 and r.proof[0].rows[0][0].isdigit()
     assert D(r.proof[0].total) == v(r, "net_sales") and len(r.proof[0].rows) == q("select count(*) n from sales where month = '2026-11'")[0]["n"]
 
