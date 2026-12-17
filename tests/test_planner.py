@@ -20,7 +20,7 @@ def fakes(monkeypatch):
     for name, mod in (("sql_guard", guard), ("combine", comb)):
         monkeypatch.setitem(sys.modules, f"karbon.{name}", mod)
         monkeypatch.setattr(karbon, name, mod, raising=False)
-    for k in ("KARBON_MODEL", "KARBON_FALLBACK_MODEL", "KARBON_EFFORT", "META_BASE_URL", "OPENROUTER_API_KEY"):
+    for k in ("KARBON_MODEL", "KARBON_FALLBACK_MODEL", "KARBON_EFFORT", "META_BASE_URL", "OPENROUTER_API_KEY", "GEMINI_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("META_API_KEY", "secret-meta-key")
 
@@ -237,3 +237,18 @@ def test_a_model_meta_does_not_offer_is_skipped_for_the_next_one(monkeypatch):
     assert planner.make_plan("sales?", []).action == "answer" and planner.make_plan("again?", []).action == "answer"
     assert asked == ["muse-ember-1.1", "muse-ember-1.0", "muse-ember-1.0"]
     assert planner.missing == {"muse-ember-1.1"} and planner.sees == ["muse-ember-1.0"] and planner.last_problem == ""
+
+
+def test_gemini_takes_over_when_meta_fails(monkeypatch):
+    asked = []
+
+    def handler(request):
+        asked.append((request.url.host, json.loads(request.content)["model"]))
+        if "meta" in request.url.host:
+            return httpx.Response(500)
+        return httpx.Response(200, json={"choices": [{"message": {"content": GOOD.model_dump_json()}}]})
+    monkeypatch.setattr(planner, "_transport", httpx.MockTransport(handler))
+    monkeypatch.setattr(planner, "missing", set())
+    monkeypatch.setenv("GEMINI_API_KEY", "g")
+    assert planner.make_plan("sales?", []).action == "answer"
+    assert asked == [("api.meta.ai", "muse-ember-1.1"), ("generativelanguage.googleapis.com", "gemini-flash-latest")]

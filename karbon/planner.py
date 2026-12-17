@@ -17,6 +17,7 @@ CALL_TIMEOUT = 15.0
 TOTAL_TIMEOUT = 30.0
 MAX_TEXT = 1000
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
+GEMINI = ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-flash-latest")  # second AI service, used when Meta fails
 _transport = None  # tests put an httpx.MockTransport here
 log = logging.getLogger("karbon")
 MODELS = ("muse-ember-1.1", "muse-ember-1.0", "muse-spark-1.2")  # tried in order; Meta does not offer every model everywhere
@@ -182,8 +183,10 @@ def meta_models() -> list[str]:
 
 
 def _providers() -> list[tuple[str, str, str]]:
-    """(base url, key, model) for the main AI and, if set, the fallback."""
+    """(base url, key, model) for the main AI and the ones that take over when it fails."""
     out = [(os.environ.get("META_BASE_URL") or "https://api.meta.ai/v1", os.environ.get("META_API_KEY", ""), meta_models()[0])]
+    if os.environ.get("GEMINI_API_KEY"):
+        out.append((GEMINI[0], os.environ["GEMINI_API_KEY"], GEMINI[1]))
     if os.environ.get("KARBON_FALLBACK_MODEL"):
         out.append((OPENROUTER_URL, os.environ.get("OPENROUTER_API_KEY", ""), os.environ["KARBON_FALLBACK_MODEL"]))
     return out
@@ -222,7 +225,7 @@ def _post(provider, messages: list[dict], deadline: float) -> str:
         last_problem = f"http {code}" if code else type(e).__name__
         # The body says what the service disliked. The key is only in our request, but is removed all the same.
         log.error("AI call failed: %s model=%s %s", last_problem, model, e.response.text[:300].replace(key, "***") if code else "")
-        if code == 404 and base != OPENROUTER_URL:
+        if code == 404 and "meta" in base:
             _not_found(base, key, model)
             if meta_models()[0] not in missing:
                 return _post((base, key, meta_models()[0]), messages, deadline)
