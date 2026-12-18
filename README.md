@@ -4,7 +4,7 @@ A finance assistant for **Namma Oota Kitchens**, a made-up restaurant chain. Ask
 
 - **Web page:** https://karbon-production-ac4836c8.up.railway.app
 - **Telegram:** [@Karbon_finance_bot](https://t.me/Karbon_finance_bot)
-- **Recording:** _link added before submitting_
+- **Recording:** https://youtu.be/9GfjGjsU_T8
 
 Try: "How much did Zomato pay us in October, and does it match our sales?", then "What about Swiggy?", then press **Show proof**.
 
