@@ -2,7 +2,7 @@
 
 A finance assistant for **Namma Oota Kitchens**, a made-up restaurant chain. Ask a question in plain language, on the web page or in Telegram, and get an answer from the Excel workbook. Every number shows how it was checked and the exact Excel rows behind it.
 
-- **Web page:** _link added after deploy_
+- **Web page:** https://karbon-production-ac4836c8.up.railway.app
 - **Telegram:** [@Karbon_finance_bot](https://t.me/Karbon_finance_bot)
 - **Recording:** _link added before submitting_
 
